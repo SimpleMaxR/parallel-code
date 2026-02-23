@@ -47,7 +47,7 @@ import { sf } from '../lib/fontScale';
 import { mod, isMac } from '../lib/platform';
 import { extractLabel, consumePendingShellCommand } from '../lib/bookmarks';
 import { handleDragReorder } from '../lib/dragReorder';
-import type { Task } from '../store/types';
+import type { Agent, Task } from '../store/types';
 import type { ChangedFile } from '../ipc/types';
 
 interface TaskPanelProps {
@@ -157,6 +157,15 @@ export function TaskPanel(props: TaskPanelProps) {
 
   const firstAgentId = () => props.task.agentIds[0] ?? '';
 
+  function getAgentLaunchArgs(agent: Agent): string[] {
+    if (agent.resumed) {
+      if (agent.def.id === 'codebuddy' && agent.resumeSessionId) {
+        return [`--resume=${agent.resumeSessionId}`];
+      }
+      if (agent.def.resume_args?.length) return agent.def.resume_args;
+    }
+    return agent.def.args;
+  }
   function handleTitleMouseDown(e: MouseEvent) {
     handleDragReorder(e, {
       itemId: props.task.id,
@@ -902,9 +911,7 @@ export function TaskPanel(props: TaskPanelProps) {
                         }
                         command={a().def.command}
                         args={[
-                          ...(a().resumed && a().def.resume_args?.length
-                            ? (a().def.resume_args ?? [])
-                            : a().def.args),
+                          ...getAgentLaunchArgs(a()),
                           ...(props.task.skipPermissions && a().def.skip_permissions_args?.length
                             ? (a().def.skip_permissions_args ?? [])
                             : []),

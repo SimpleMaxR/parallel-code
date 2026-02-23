@@ -23,6 +23,7 @@ export interface Agent {
   taskId: string;
   def: AgentDef;
   resumed: boolean;
+  resumeSessionId?: string;
   status: 'running' | 'exited';
   exitCode: number | null;
   signal: string | null;
@@ -69,6 +70,7 @@ export interface PersistedTask {
   lastPrompt: string;
   shellCount: number;
   agentDef: AgentDef | null;
+  resumeSessionId?: string;
   directMode?: boolean;
   skipPermissions?: boolean;
   githubUrl?: string;

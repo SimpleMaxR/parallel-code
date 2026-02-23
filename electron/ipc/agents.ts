@@ -31,6 +31,15 @@ const DEFAULT_AGENTS: AgentDef[] = [
     description: "OpenAI's Codex CLI agent",
   },
   {
+    id: 'codebuddy',
+    name: 'CodeBuddy',
+    command: 'codebuddy',
+    args: [],
+    resume_args: ['--continue'],
+    skip_permissions_args: ['--dangerously-skip-permissions'],
+    description: 'CodeBuddy Code CLI agent',
+  },
+  {
     id: 'gemini',
     name: 'Gemini CLI',
     command: 'gemini',

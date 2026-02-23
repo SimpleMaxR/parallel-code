@@ -6,6 +6,14 @@ import type { AgentDef } from '../ipc/types';
 import type { Agent } from './types';
 import { refreshTaskStatus, clearAgentActivity, markAgentSpawned } from './taskStatus';
 
+function parseCodeBuddyResumeSessionId(lines: string[]): string | undefined {
+  const text = lines.join('\n');
+  const match =
+    text.match(/To resume this session:\s*codebuddy\s+--resume(?:=|\s+)([0-9a-f-]{8,})\b/i) ??
+    text.match(/\bcodebuddy\s+--resume(?:=|\s+)([0-9a-f-]{8,})\b/i);
+  return match?.[1];
+}
+
 export async function loadAgents(): Promise<void> {
   const defaults = await invoke<AgentDef[]>(IPC.ListAgents);
   const custom = store.customAgents;
@@ -23,6 +31,7 @@ export async function addAgentToTask(taskId: string, agentDef: AgentDef): Promis
     taskId,
     def: agentDef,
     resumed: false,
+    resumeSessionId: undefined,
     status: 'running',
     exitCode: null,
     signal: null,
@@ -47,6 +56,8 @@ export function markAgentExited(
   exitInfo: { exit_code: number | null; signal: string | null; last_output: string[] },
 ): void {
   const agent = store.agents[agentId];
+  const codebuddyResumeSessionId =
+    agent?.def.id === 'codebuddy' ? parseCodeBuddyResumeSessionId(exitInfo.last_output) : undefined;
   setStore(
     produce((s) => {
       if (s.agents[agentId]) {
@@ -54,6 +65,9 @@ export function markAgentExited(
         s.agents[agentId].exitCode = exitInfo.exit_code;
         s.agents[agentId].signal = exitInfo.signal;
         s.agents[agentId].lastOutput = exitInfo.last_output;
+        if (s.agents[agentId].def.id === 'codebuddy' && codebuddyResumeSessionId) {
+          s.agents[agentId].resumeSessionId = codebuddyResumeSessionId;
+        }
       }
     }),
   );
@@ -72,6 +86,7 @@ export function restartAgent(agentId: string, useResumeArgs: boolean): void {
         s.agents[agentId].signal = null;
         s.agents[agentId].lastOutput = [];
         s.agents[agentId].resumed = useResumeArgs;
+        if (!useResumeArgs) s.agents[agentId].resumeSessionId = undefined;
         s.agents[agentId].generation += 1;
       }
     }),
