@@ -40,18 +40,35 @@ export const theme = {
 } as const;
 
 /** Opaque terminal background per preset — matches --task-panel-bg */
-const terminalBackground: Record<LookPreset, string> = {
-  classic: '#222326',
-  graphite: '#121820',
-  indigo: '#121529',
-  ember: '#1b1312',
-  glacier: '#1d2833',
-  minimal: '#1e1e1e',
+const terminalTheme: Record<LookPreset, Record<string, string>> = {
+  classic: {
+    background: '#222326',
+  },
+  graphite: {
+    background: '#121820',
+  },
+  indigo: {
+    background: '#121529',
+  },
+  ember: {
+    background: '#1b1312',
+  },
+  glacier: {
+    background: '#1d2833',
+  },
+  minimal: {
+    background: '#1e1e1e',
+  },
+  daylight: {
+    background: '#f7f9fc',
+    foreground: '#1f2a37',
+    cursor: '#1d4ed8',
+    cursorAccent: '#ffffff',
+    selectionBackground: '#bfdbfe',
+  },
 };
 
 /** Returns an xterm-compatible theme object for the given preset */
 export function getTerminalTheme(preset: LookPreset) {
-  return {
-    background: terminalBackground[preset],
-  };
+  return terminalTheme[preset];
 }
