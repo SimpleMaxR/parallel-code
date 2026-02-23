@@ -5,8 +5,10 @@ import { IPC } from '../../electron/ipc/channels';
 import { DiffView, DiffModeEnum } from '@git-diff-view/solid';
 import '@git-diff-view/solid/styles/diff-view.css';
 import { theme } from '../lib/theme';
+import { isLightLookPreset } from '../lib/look';
 import { isBinaryDiff } from '../lib/diff-parser';
 import { getStatusColor } from '../lib/status-colors';
+import { store } from '../store/store';
 import type { ChangedFile } from '../ipc/types';
 
 interface DiffViewerDialogProps {
@@ -255,7 +257,7 @@ export function DiffViewerDialog(props: DiffViewerDialogProps) {
                     hunks: [rawDiff()],
                   }}
                   diffViewMode={viewMode()}
-                  diffViewTheme="dark"
+                  diffViewTheme={isLightLookPreset(store.themePreset) ? 'light' : 'dark'}
                   diffViewHighlight
                   diffViewWrap={false}
                   diffViewFontSize={12}

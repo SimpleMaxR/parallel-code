@@ -1,4 +1,11 @@
-export type LookPreset = 'classic' | 'graphite' | 'indigo' | 'ember' | 'glacier' | 'minimal';
+export type LookPreset =
+  | 'classic'
+  | 'graphite'
+  | 'indigo'
+  | 'ember'
+  | 'glacier'
+  | 'minimal'
+  | 'daylight';
 
 export interface LookPresetOption {
   id: LookPreset;
@@ -7,6 +14,11 @@ export interface LookPresetOption {
 }
 
 export const LOOK_PRESETS: LookPresetOption[] = [
+  {
+    id: 'daylight',
+    label: 'Daylight',
+    description: 'Bright neutral surfaces with crisp blue accents',
+  },
   {
     id: 'minimal',
     label: 'Minimal',
@@ -43,4 +55,8 @@ const LOOK_PRESET_IDS = new Set<string>(LOOK_PRESETS.map((p) => p.id));
 
 export function isLookPreset(value: unknown): value is LookPreset {
   return typeof value === 'string' && LOOK_PRESET_IDS.has(value);
+}
+
+export function isLightLookPreset(value: LookPreset): boolean {
+  return value === 'daylight';
 }
